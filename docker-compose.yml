@@ -1,0 +1,25 @@
+services:
+  controlbox:
+    build: .
+    image: controlbox:latest
+    # The EEBUS/SHIP port, passed to the binary.
+    command: [ "4712" ]
+    # EEBUS discovery relies on mDNS, which needs the host network.
+    network_mode: host
+    volumes:
+      - controlbox-data:/data
+      # The host's avahi-daemon for mDNS: D-Bus for service discovery,
+      # the avahi socket for resolving the .local hostnames.
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      - /run/avahi-daemon/socket:/run/avahi-daemon/socket
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: controlbox-frontend:latest
+    ports:
+      - "7081:80"
+    restart: unless-stopped
+
+volumes:
+  controlbox-data:

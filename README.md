@@ -11,6 +11,28 @@ Forked from [vollautomat's eebus-go repository](https://github.com/vollautomat/e
 
 ### Installation & Execution
 
+#### Docker
+
+Runs ControlBox and its frontend in two containers:
+```
+docker compose up --build
+```
+
+Open the UI at http://localhost:7081/, note the local SKI from the log, and continue with
+the evcc setup below.
+
+- Certificate and key are created on first start and kept in the `controlbox-data` volume,
+  so the local SKI stays the same across restarts. Delete the volume
+  (`docker compose down -v`) to start over with a new identity.
+- ControlBox uses the host network, because EEBUS discovery relies on mDNS to find remote
+  services such as evcc, and it mounts the host's avahi and D-Bus sockets to resolve the
+  `.local` hostnames those services advertise. **A running `avahi-daemon` on the host is
+  therefore required.**
+- The EEBUS/SHIP port is the `command:` argument in `docker-compose.yml`; change it there
+  if 4712 is already in use.
+
+The two sections below describe running the same parts natively instead.
+
 #### ControlBox
 
 Run ControlBox:
